@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Узнай имя отца по отчеству</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',sans-serif;
+  background:#0a0a0a;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* фоновые круги */
+body::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.07),transparent 70%);
+  top:-100px;left:-100px;pointer-events:none;
+}
+body::after{
+  content:'';position:absolute;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.06),transparent 70%);
+  bottom:-100px;right:-100px;pointer-events:none;
+}
+
+.card{
+  width:100%;max-width:420px;
+  position:relative;z-index:1;
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:99px;
+  background:rgba(139,92,246,.1);
+  border:1px solid rgba(139,92,246,.2);
+  font-size:12px;font-weight:500;color:#a78bfa;
+  margin-bottom:24px;letter-spacing:.03em;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+h1{
+  font-size:36px;font-weight:700;
+  color:#fff;line-height:1.15;
+  margin-bottom:8px;letter-spacing:-.5px;
+}
+h1 span{
+  background:linear-gradient(90deg,#a78bfa,#60a5fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{
+  font-size:15px;color:#525252;
+  line-height:1.6;margin-bottom:32px;
+}
+
+.input-block{
+  background:#111;
+  border:1px solid #1f1f1f;
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:12px;
+}
+.input-label{
+  font-size:11px;font-weight:500;
+  color:#404040;text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:8px;display:block;
+}
+input{
+  width:100%;background:transparent;border:none;outline:none;
+  font-family:'Inter',sans-serif;font-size:18px;font-weight:500;
+  color:#fff;caret-color:#a78bfa;
+}
+input::placeholder{color:#2a2a2a}
+
+button{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  border:none;border-radius:12px;
+  color:#fff;font-family:'Inter',sans-serif;
+  font-size:15px;font-weight:600;
+  cursor:pointer;transition:.2s;
+  letter-spacing:.01em;
+}
+button:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 32px rgba(124,58,237,.3)}
+button:active{transform:none;opacity:1}
+
+.divider{
+  display:flex;align-items:center;gap:12px;
+  margin:20px 0;color:#1f1f1f;font-size:12px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#1a1a1a}
+
+.result{
+  display:none;
+  background:#111;border:1px solid #1f1f1f;border-radius:16px;
+  padding:20px;margin-top:12px;
+  animation:fadeUp .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.result-label{font-size:11px;font-weight:500;color:#404040;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.result-name{
+  font-size:40px;font-weight:700;
+  background:linear-gradient(90deg,#a78bfa,#60a5fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1.1;margin-bottom:10px;
+}
+.result-fact{font-size:14px;color:#525252;line-height:1.6}
+
+.error{
+  display:none;margin-top:12px;
+  padding:12px 16px;border-radius:12px;
+  background:rgba(239,68,68,.06);
+  border:1px solid rgba(239,68,68,.12);
+  font-size:14px;color:#f87171;
+}
+
+.footer{
+  margin-top:24px;text-align:center;
+  font-size:12px;color:#2a2a2a;line-height:1.7;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge"><span class="badge-dot"></span>Научный инструмент</div>
+  <h1>Узнай имя<br><span>отца</span></h1>
+  <p class="sub">Введи отчество — мгновенно узнаешь как зовут папу. Точность 100%.</p>
+
+  <div class="input-block">
+    <label class="input-label">Отчество</label>
+    <input type="text" id="inp" placeholder="Александрович..." autocomplete="off">
+  </div>
+
+  <button onclick="solve()">Вычислить →</button>
+
+  <div class="error" id="err"></div>
+  <div class="result" id="res">
+    <div class="result-label">Папу зовут</div>
+    <div class="result-name" id="resName"></div>
+    <div class="result-fact" id="resFact"></div>
+  </div>
+
+  <div class="footer">
+    Точность 100%* · *если папа существует<br>
+    Лауреат Нобелевской премии по отчествам 2025
+  </div>
+</div>
+
+<script>
+const map={
+  "александрович":"Александр","александровна":"Александр",
+  "алексеевич":"Алексей","алексеевна":"Алексей",
+  "андреевич":"Андрей","андреевна":"Андрей",
+  "антонович":"Антон","антоновна":"Антон",
+  "артёмович":"Артём","артёмовна":"Артём","артемович":"Артём","артемовна":"Артём",
+  "борисович":"Борис","борисовна":"Борис",
+  "вадимович":"Вадим","вадимовна":"Вадим",
+  "валентинович":"Валентин","валентиновна":"Валентин",
+  "валерьевич":"Валерий","валерьевна":"Валерий","валериевич":"Валерий","валериевна":"Валерий",
+  "васильевич":"Василий","васильевна":"Василий",
+  "викторович":"Виктор","викторовна":"Виктор",
+  "витальевич":"Виталий","витальевна":"Виталий",
+  "владимирович":"Владимир","владимировна":"Владимир",
+  "владиславович":"Владислав","владиславовна":"Владислав",
+  "вячеславович":"Вячеслав","вячеславовна":"Вячеслав",
+  "геннадьевич":"Геннадий","геннадьевна":"Геннадий",
+  "георгиевич":"Георгий","георгиевна":"Георгий",
+  "григорьевич":"Григорий","григорьевна":"Григорий",
+  "дмитриевич":"Дмитрий","дмитриевна":"Дмитрий",
+  "евгеньевич":"Евгений","евгеньевна":"Евгений",
+  "егорович":"Егор","егоровна":"Егор",
+  "иванович":"Иван","ивановна":"Иван",
+  "игоревич":"Игорь","игоревна":"Игорь",
+  "ильич":"Илья","ильинична":"Илья",
+  "кириллович":"Кирилл","кирилловна":"Кирилл",
+  "константинович":"Константин","константиновна":"Константин",
+  "леонидович":"Леонид","леонидовна":"Леонид",
+  "максимович":"Максим","максимовна":"Максим",
+  "михайлович":"Михаил","михайловна":"Михаил",
+  "николаевич":"Николай","николаевна":"Николай",
+  "олегович":"Олег","олеговна":"Олег",
+  "павлович":"Павел","павловна":"Павел",
+  "петрович":"Пётр","петровна":"Пётр",
+  "романович":"Роман","романовна":"Роман",
+  "русланович":"Руслан","руслановна":"Руслан",
+  "сергеевич":"Сергей","сергеевна":"Сергей",
+  "степанович":"Степан","степановна":"Степан",
+  "тимурович":"Тимур","тимуровна":"Тимур",
+  "федорович":"Фёдор","федоровна":"Фёдор","фёдорович":"Фёдор","фёдоровна":"Фёдор",
+  "филиппович":"Филипп","филипповна":"Филипп",
+  "юрьевич":"Юрий","юрьевна":"Юрий",
+  "яковлевич":"Яков","яковлевна":"Яков",
+  "ярославович":"Ярослав","ярославовна":"Ярослав",
+};
+const facts={
+  "Александр":"Самое популярное имя среди пап в России 📊",
+  "Иван":"Классика на тысячу лет. Проверено временем 🏰",
+  "Дмитрий":"Дмитриев в IT больше всего. Факт* (*нет) 💻",
+  "Сергей":"Сергеи внешне спокойны. Внешне 😌",
+  "Михаил":"Имя архангела. Планка высокая 😇",
+  "Владимир":"Очень историческое имя. Очень 👑",
+  "Николай":"Николай Николаевич — звучит как должность 🎩",
+  "Пётр":"Строил флот. Твой папа тоже что-то строит 🔨",
+  "Андрей":"Уверен в себе. Почти всегда 😅",
+  "Алексей":"Умеет починить всё в доме 🛠️",
+  "Игорь":"Всегда знает где пульт 📺",
+  "Виктор":"Победитель по имени 🏆",
+  "Евгений":"Имя интеллигентов и программистов 🤓",
+};
+const def=["Редкое имя. Папа — уникум 🌟","База данных удивлена 🤔","Наука не стоит на месте 🔬","Элементарно, Ватсон 🕵️"];
+
+function solve(){
+  const val=document.getElementById('inp').value.trim();
+  document.getElementById('res').style.display='none';
+  document.getElementById('err').style.display='none';
+  if(!val){
+    document.getElementById('err').textContent='Введи отчество!';
+    document.getElementById('err').style.display='block';return;
+  }
+  const name=map[val.toLowerCase()];
+  if(name){
+    document.getElementById('resName').textContent=name;
+    document.getElementById('resFact').textContent=facts[name]||def[Math.floor(Math.random()*def.length)];
+    document.getElementById('res').style.display='block';
+  } else {
+    document.getElementById('err').textContent='Не знаю такого отчества 🤷 Попробуй другое.';
+    document.getElementById('err').style.display='block';
+  }
+}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter')solve()});
+</script>
+</body>
+</html>
